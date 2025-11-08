@@ -1,0 +1,12 @@
+# Optional: Dockerfile for building and running the Spring Boot app
+FROM eclipse-temurin:17-jdk-alpine AS build
+WORKDIR /app
+COPY ./ems-backend/ems-backend /app
+RUN ./mvnw clean package -DskipTests
+
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+ENV PORT=8080
+EXPOSE 8080
+ENTRYPOINT ["java","-jar","/app/app.jar"]
